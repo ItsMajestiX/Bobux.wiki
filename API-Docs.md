@@ -5,5 +5,24 @@
 * permission levels:
 * * read: get stuff about users
 * * write: set bobux values
-* * link: be able to write to steam/discord ids
-* * admin: execute raw sqlite
+* * link: be able to write to steam/discord ids, create new users
+* * admin: execute raw sqlite, create new api tokens
+
+## read commands
+* get player by bobux id
+* get player by steam id
+* get player by discord id
+* return top x players
+
+## write commands
+* set bobux by bobux id (maybe steam/discord too)
+
+## link commands
+* set steam id by discord id
+* set discord id by steam id
+* create new user with discord id
+* create new user with steam id
+
+## admin commands
+* send raw sqlite
+* create new api token
