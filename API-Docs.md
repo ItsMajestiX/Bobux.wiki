@@ -6,7 +6,7 @@
 * Every command takes the form of a JSON object with at least 3 keys:
 * * `"key"`(string): Your API Key. This is so the server doesn't have to keep a list of connected clients.
 * * `"command"`(string): The name of the command you want to execute.
-* * `"hmac"`(string): The hex string of the HMAC-SHA256 digest of the sorted message. Example:
+* * `"hmac"`(string): The hex string of the HMAC-SHA256 digest of the sorted, minified message. Example:
 ```python
 import hmac, json
 
@@ -14,10 +14,10 @@ api_key = "YOUR_API_KEY"
 api_secret = "YOUR_API_SECRET"
 
 commandDict = {'key': api_key, 'command': "ping"} # This list will also include parameters when you are using commands that need them.
-message = json.dumps(commandDict, sort_keys=True)
+message = json.dumps(commandDict, sort_keys=True, separators=(',', ':'))
 digest = hmac.hexdigest(api_secret, command, 'sha256')
 commandDict['hmac'] = digest
-finalCommand = json.dumps(commandDict) # You don't need to sort responses sent to the server.
+finalCommand = json.dumps(commandDict, separators=(',', ':')) # You don't need to sort or minify responses sent to the server, but minifying will save on message size.
 # Send to the server via websocket...
 ```
 * Some commands will require parameters, which should be added before digesting.
