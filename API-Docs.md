@@ -33,8 +33,8 @@ Whenever a command is sent, the server will send a JSON message with the followi
 # The Player Object
 The player object is a JSON dictionary with the following keys.
 `"id"`(int): The user's bobux ID. This isn't useful for much except for internally identifying the user.
-`"steam"`(string): The user's steam ID.
-`"discord"`(string): The user's discord ID.
+`"steam"`(string|null): The user's steam ID.
+`"discord"`(string|null): The user's discord ID.
 `"bobux"`(int): The amount of bobux a user has currently.
 `"bobuxtotal"`(int): The total amount of bobux this user has ever had. This value will become important if a spending system is added.
 
@@ -57,14 +57,14 @@ Other bits are reserved for future use and must be set to 0.
 
 # Commands that Don't Need Permissions
 
-## `ping`
+## `"ping"`
 This command has the server respond without any data. You could use it to test if your API Key is working or not.
 ### Required Parameters
 * `"command"`: `"ping"`
 ### Response Data
 None.
 
-## `info`
+## `"info"`
 Returns the version of the server software the server is running.
 ### Required Parameters
 * `"command"`: `"info"`
@@ -73,7 +73,7 @@ Returns the version of the server software the server is running.
 
 # Commands that Require the Read Permission
 
-## `getplayer`
+## `"getplayer"`
 Gets a player by their steam, discord, or bobux ID.
 ### Required Parameters
 * `"command"`: `"getplayer"`
@@ -81,9 +81,9 @@ Gets a player by their steam, discord, or bobux ID.
 ### Optional Parameters
 * `"discord"`(bool): Required only when `"id"` is a string and is referring to a discord ID instead of a steam ID.
 ### Response Data
-* `"player"`(dict): Contains a player object.
+* `"player"`(dict): Contains the player object with the specified ID.
 
-## `topplayers`
+## `"topplayers"`
 Returns the top _n_ players of the server in groups of _x_.
 ### Required Parameters
 * `"command"`: `"toppplayers"`
@@ -91,8 +91,32 @@ Returns the top _n_ players of the server in groups of _x_.
 * `"page"`(int): Page number to return. If `"amount"`*`"page"` is greater than the total number of people on the server, the last page will be returned.
 ### Response Data
 * `"count"`(int): Number of players returned. This will normally be equal to `"amount"`, except when asking for more people than the server has.
-* `"players"`(list): A list of player objects sorted in decreasing order by how many bobux they have. 
+* `"players"`(list): A list of player objects sorted in decreasing order by how many bobux they have.
 
+# Commands that Require the Write Permission
+
+## `"setbobux"`
+Modifies the amount of bobux a user has.
+### Required Parameters
+* `"command"`: `"setbobux"`
+* `"id"`(int): The bobux ID of the person whose bobux you want to modify.
+* `"amount"`(int): The amount of bobux to set, add, or subtract.
+### Optional Parameters
+* `"operation"`(int, 0-2): The operation to perform. 0 is set, 1 is add, and 2 is subtract. Defaults to 0.
+### Response Data
+* `"player"`(dict): Contains the player object of the user whose bobux was edited.
+
+# Commands that Require the Account Permission
+
+## `createaccount`
+Creates a new player account with a bobux ID, and either a Steam or Discord ID.
+### Required Parameters
+* `"command"`: `"createaccount"`
+* `"id"`(string): The Steam or Discord ID of the user to create the account with.
+### Optional Parameters
+* `"discord"`(bool): If true, indicates that `"id"` is a Discord ID.
+### Response Data
+* `"player"`: The player object of the account that was just created.
 
 ## 
 # Notes
