@@ -91,7 +91,7 @@ Returns the top _n_ players of the server in groups of _x_.
 * `"page"`(int): Page number to return. If `"amount"`*`"page"` is greater than the total number of people on the server, the last page will be returned.
 ### Response Data
 * `"count"`(int): Number of players returned. This will normally be equal to `"amount"`, except when asking for more people than the server has.
-* `"players"`(list): A list of player objects sorted in decreasing order by how many bobux they have.
+* `"players"`(dict): A list of player objects sorted in decreasing order by how many bobux they have.
 
 # Commands that Require the Write Permission
 
@@ -108,7 +108,7 @@ Modifies the amount of bobux a user has.
 
 # Commands that Require the Account Permission
 
-## `createaccount`
+## `"createaccount"`
 Creates a new player account with a bobux ID, and either a Steam or Discord ID.
 ### Required Parameters
 * `"command"`: `"createaccount"`
@@ -116,7 +116,16 @@ Creates a new player account with a bobux ID, and either a Steam or Discord ID.
 ### Optional Parameters
 * `"discord"`(bool): If true, indicates that `"id"` is a Discord ID.
 ### Response Data
-* `"player"`: The player object of the account that was just created.
+* `"player"`(dict): The player object of the account that was just created.
+
+## `"linkaccount"`
+Associates a Steam account with a Discord account and vice versa.
+### Required Parameters
+* `"command"`: `"linkaccount"`
+* `"userid"(int): The bobux ID of the player whose account to link.
+* `"newid"`(string): The new ID to link. Specifying what kind isn't needed, because an account must always have one.
+### Response Data
+* `"player"`(dict): The player object whose account was account was just linked.
 
 ## 
 # Notes
