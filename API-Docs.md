@@ -12,12 +12,12 @@
 ```python
 import hmac, json
 
-api_key = "YOUR_API_KEY"
-api_secret = "YOUR_API_SECRET"
+api_key = "YOUR_API_KEY" # You can get both of these from the keyinfo command, or having someone with the admin permission look it up for you.
+api_secret = "YOUR_API_SECRET" 
 
 commandDict = {'key': api_key, 'command': "ping"} # This list will also include parameters when you are using commands that need them.
 message = json.dumps(commandDict, sort_keys=True, separators=(',', ':'))
-digest = hmac.hexdigest(api_secret, command, 'sha256')
+digest = hmac.hexdigest(bytes.fromhex(api_secret), command, 'sha256')
 commandDict['hmac'] = digest
 finalCommand = json.dumps(commandDict, separators=(',', ':')) # You don't need to sort or minify responses sent to the server, but minifying will save on message size.
 # Send to the server via websocket...
@@ -31,12 +31,19 @@ Whenever a command is sent, the server will send a JSON message with the followi
 * `data`(dict): The response data.
 
 # The Player Object
-The player object is a JSON dictionary with the following keys.
-`"id"`(int): The user's bobux ID. This isn't useful for much except for internally identifying the user.
-`"steam"`(string|null): The user's steam ID.
-`"discord"`(string|null): The user's discord ID.
-`"bobux"`(int): The amount of bobux a user has currently.
-`"bobuxtotal"`(int): The total amount of bobux this user has ever had. This value will become important if a spending system is added.
+The player object is a JSON dictionary with the following keys:
+* `"id"`(int): The user's bobux ID. This isn't useful for much except for internally identifying the user.
+* `"steam"`(string|null): The user's steam ID.
+* `"discord"`(string|null): The user's discord ID.
+* `"bobux"`(int): The amount of bobux a user has currently.
+* `"bobuxtotal"`(int): The total amount of bobux this user has ever had. This value will become important if a spending system is added.
+
+# The Key Object
+The key object is a JSON dictionary with the following keys:
+* `"key"`(string): A UUID string representing the API key.
+* `"secret"`(string): A hex string representing the API secret.
+* `"permissions"`(int): A byte representing the permissions the API key has.
+* `"created"`(int): The number of seconds since January 1st, 1970 when the key was created.
 
 # Permissions
 Every key has a permission value, which is a byte with certain bits as 1. Here is a list of all permissions:
@@ -70,6 +77,27 @@ Returns the version of the server software the server is running.
 * `"command"`: `"info"`
 ### Response Data
 * `"version"`(string): The version of BobuxServer the server is running.
+
+## `"keyinfo"`
+Returns info about the API key currently in use.
+### Required Parameters
+* `"command"`: `"keyinfo"`
+### Response Data
+* `"key"`(dict): A key object representing the key currently in use.
+
+## `"replacekey"`
+Deletes any key that sends this command, and creates a new one with the same permissions. If the request fails, no data is changed.
+### Required Parameters
+* `"command"`: `"replacekey"`
+### Response Data
+* `"key"`(dict): A key object representing the new key. It is important to store this, otherwise you will be locked out of the API.
+
+## `"deletekey"`
+Deletes any key that sends this command. This action cannot be undone.
+### Required Parameters
+* `"command"`: `"deletekey"`
+### Response Data
+None.
 
 # Commands that Require the Read Permission
 
@@ -122,10 +150,45 @@ Creates a new player account with a bobux ID, and either a Steam or Discord ID.
 Associates a Steam account with a Discord account and vice versa.
 ### Required Parameters
 * `"command"`: `"linkaccount"`
-* `"userid"(int): The bobux ID of the player whose account to link.
+* `"userid"`(int): The bobux ID of the player whose account to link.
 * `"newid"`(string): The new ID to link. Specifying what kind isn't needed, because an account must always have one.
 ### Response Data
 * `"player"`(dict): The player object whose account was account was just linked.
+
+# Commands that Require the Admin Permission
+
+## `"sendsql"`
+Sends a single SQLite command and returns the response. This input isn't sanitized, so it's very easy to destroy the database using this command.
+### Required Parameters
+* `"command"`: `"sendsql"`
+* `"sql"`(string): The SQLite command to send.
+### Response Data
+* `"rows"`(list): A list of rows returned by the database.
+
+## `"createkey"`
+Creates a new API key.
+### Required Parameters
+* `"command"`: `"createkey"`
+* `"permissions"`(int): A byte representing the permissions that the new API key will have.
+### Response Data
+* `"key"`(dict): A key object representing the key that was just created.
+
+## `"editpermissions"`
+Changes the permissions of an existing API key.
+### Required Parameters
+* `"command"`: `"editpermissions"`
+* `"key"`(string): The API key whose permissions you want to change.
+* `"permissions"`(int): A byte representing the permissions that the API key will have.
+### Response Data
+* `"key"`(dict): A key object representing the key that was just changed.
+
+## `"deletekey"`
+Deletes an existing API key.
+### Required Parameters
+* `"command"`: `"deletekey"`
+* `"key"`(string): The API key you want to delete.
+### Response Data
+None.
 
 ## 
 # Notes
